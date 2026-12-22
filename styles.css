@@ -243,3 +243,4 @@ body.print-card * { visibility: hidden; } body.print-card .tutor-card.printing, 
 .roleplay .line .entoggle { margin-left: 8px; padding: 1px 8px; font-size: .75em; }
 .roleplay .line.mine { text-align: right; } .roleplay .line.mine .speaker { color: var(--accent); }
 .sidepick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 4px; } .sidepick p { flex-basis: 100%; margin: 2px 0 0; }
+[hidden] { display: none !important; }
