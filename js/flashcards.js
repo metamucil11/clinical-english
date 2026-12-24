@@ -4,7 +4,7 @@
   const { el, clear, append, shuffle, am, button } = root.UI;
   const Store = root.Store;
 
-  // words: array of vocab items. opts: { title, onDone, filter }
+  // words: array of vocab items. opts: { title, onDone, filter, tag: word => its "new" or "review" label }
   function run(container, words, opts) {
     opts = opts || {};
     clear(container);
@@ -23,6 +23,7 @@
     const bar = el("div.deck-bar", el("label", "Dirección ", dirSel), el("label", "Mostrar ", filtSel));
     const counter = el("span.counter");
     const card = el("div.card", { tabindex: 0, role: "button", "aria-label": "Tarjeta. Barra espaciadora para voltearla." });
+    const label = w => opts.tag ? el("div.card-tag", opts.tag(w)) : null;
     const front = el("div.card-face.front"), back = el("div.card-face.back");
     append(card, front, back);
     const knewBtn = button("La sabía ✓", () => rate(true), "ok");
@@ -52,12 +53,14 @@
       counter.textContent = "Tarjeta " + (idx + 1) + " de " + deck.length + " · nivel " + L.box + "/5";
       clear(front); clear(back);
       const showTr = Store.setting("showTr"), showEn = Store.setting("showEn");
+      // The picture goes with the Spanish, so it never gives away an English word that is being asked.
+      const art = root.Scenes ? root.Scenes.word(w.am) : null, pic = art ? el("div.card-pic", art) : null; card.classList.toggle("haspic", !!pic);
       if (d.side === "am-en") {
-        append(front, el("div.big.am", w.am), w.needsReview ? root.UI.reviewMark(w) : null);
-        append(back, el("div.am.medium", w.am), showTr && w.tr ? el("div.tr", w.tr) : null, el("div.en", w.en), el("div.pos.muted", w.pos || ""),
+        append(front, label(w), el("div.big.am", w.am), w.needsReview ? root.UI.reviewMark(w) : null);
+        append(back, pic, el("div.am.medium", w.am), showTr && w.tr ? el("div.tr", w.tr) : null, el("div.en", w.en), el("div.pos.muted", w.pos || ""),
           w.example ? el("div.example", am(w.example.am), showEn ? el("div.muted.small", w.example.en) : null) : null, w.note ? el("div.note.small", root.UI.rich(w.note)) : null);
       } else {
-        append(front, el("div.big.en", w.en), w.pos ? el("div.pos.muted", w.pos) : null);
+        append(front, label(w), pic, el("div.big.en", w.en), w.pos ? el("div.pos.muted", w.pos) : null);
         append(back, el("div.big.am", w.am), showTr && w.tr ? el("div.tr", w.tr) : null, w.example ? el("div.example", am(w.example.am), showEn ? el("div.muted.small", w.example.en) : null) : null, w.note ? el("div.note.small", root.UI.rich(w.note)) : null);
       }
       card.focus({ preventScroll: true });

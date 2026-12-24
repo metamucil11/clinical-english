@@ -3,7 +3,7 @@
    Team: Luis reports a patient who looks worse. All sentences were written for this course.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 2, track: "core",
@@ -179,6 +179,18 @@
           odd(["knee", "ankle", "toe", "throat"], 3, "Tres están en la pierna o el pie; {throat} es la garganta."),
           odd(["sharp", "dull", "burning", "pregnant"], 3, "Tres describen un dolor; {pregnant} es «embarazada»."),
           odd(["cough", "rash", "bruise", "shoulder"], 3, "Tres son síntomas; {shoulder} es el hombro.")
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-chest", mc("¿Qué es esto?", ["{neck}", "{shoulder}", "{chest}"], 2, "{chest}: el pecho.")),
+          withPic("w-knee", mc("¿Qué es esto?", ["{knee}", "{wrist}", "{hip}"], 0, "{knee}: la rodilla.")),
+          withPic("w-rash", mc("¿Qué es esto?", ["{bruise}", "{rash}", "{chills}"], 1, "{rash}: el sarpullido. {bruise} es el moretón.")),
+          withPic("w-dizzy", mc("¿Qué es esto?", ["{dizzy}", "{swollen}", "{numb}"], 0, "{dizzy}: mareado.")),
+          withPic("w-runny", mc("¿Qué es esto?", ["{cough}", "{bleeding}", "{runny nose}"], 2, "{runny nose}: la nariz que gotea.")),
+          withPic("w-threwup", mc("¿Qué es esto?", ["{I passed out.}", "{I threw up.}", "{I pulled a muscle.}"], 1, "{I threw up.}: vomité.")),
+          withPic("w-swollen", mc("¿Qué es esto?", ["{swollen}", "{dizzy}", "{weak}"], 0, "{swollen}: hinchado.")),
+          vet(withPic("w-paw", mc("¿Qué es esto?", ["{tail}", "{paw}", "{toe}"], 1, "{paw}: la pata. {tail} es la cola."))),
+          withPic("w-pregnant", mc("¿Qué es esto?", ["{embarrassed}", "{intoxicated}", "{pregnant}"], 2, "{pregnant}: embarazada. {embarrassed} es «con pena».")),
+          team(withPic("w-heartrate", mc("¿Qué es esto?", ["{heart rate}", "{temperature}", "{blood pressure}"], 0, "{heart rate}: la frecuencia cardíaca.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. Primero hable, luego compare.", steps: [

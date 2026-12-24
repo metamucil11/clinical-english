@@ -244,3 +244,21 @@ body.print-card * { visibility: hidden; } body.print-card .tutor-card.printing, 
 .roleplay .line.mine { text-align: right; } .roleplay .line.mine .speaker { color: var(--accent); }
 .sidepick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 4px; } .sidepick p { flex-basis: 100%; margin: 2px 0 0; }
 [hidden] { display: none !important; }
+/* Pictures (folder pictures) */
+.scene-pic { box-shadow: 0 1px 3px rgba(0,0,0,.14); } .scene .scene-stage, .scene-stage { max-width: 480px; margin: 4px auto 12px; }
+.q .scene-stage { max-width: 260px; }
+.card.haspic { min-height: 412px; } .card-pic { width: 210px; max-width: 70%; flex: none; }
+@media (max-width: 560px) { .card { min-height: 290px; } .card.haspic { min-height: 402px; } .card-pic { width: 168px; } }
+.interview .side { min-width: 0; } .scene-stage.side-pic { max-width: 340px; margin-top: 0; } @media (max-width: 760px) { .interview .side { order: -1; } .scene-stage.side-pic { max-width: 250px; } }
+.face { display: inline-block; flex: none; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #f3dfb8; } .face .scene-pic { border-radius: 0; box-shadow: none; }
+.cast li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; } .cast .face { width: 60px; height: 60px; }
+.bubble .who, .task .who:has(> .face), .said-by { display: flex; align-items: center; gap: 8px; }
+
+/* What is new, what each screen is for, and the grammar overviews */
+[hidden] { display: none !important; }
+.aim { border-left: 4px solid var(--sec); padding: 4px 14px; margin: 6px 0 14px; } .aim p { margin: 2px 0; } .aim .more { margin: 4px 0; }
+.rule-peek { padding: 4px 0 8px; } .rule-peek + .rule-peek { border-top: 1px solid var(--line); } .how { margin: 6px 0; padding-left: 1.3em; } .how li { margin: 4px 0; }
+.tag { display: inline-block; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font-size: .72rem; font-weight: 700; vertical-align: middle; } .tag.new { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.card-tag { align-self: flex-start; }
+.new-row, .known-row { border-top: 1px solid var(--line); padding: 8px 0; } .new-row p, .known-row p { margin: 0; } .newbox h2 { margin-top: 0; } .rule h3, .known h3, .usesbox h3 { margin: 0 0 6px; } .usesbox p { margin: 6px 0; }
+.why { display: block; color: var(--muted); }

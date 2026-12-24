@@ -20,6 +20,9 @@
   // Role-play: the app plays the partner.
   R.rolePlay = function (item) {
     const log = el("div.dialogue.roleplay");
+    // The other person, turn by turn: item.pics = { node: picture }
+    const stage = item.pics ? el("div.scene-stage") : null;
+    const look = n => { const id = (item.pics || {})[Object.keys(item.nodes).find(k => item.nodes[k] === n)]; if (id && root.Scenes.has(id)) stage.replaceChildren(root.Scenes.get(id)); };
     const choices = el("div.options");
     let node = item.nodes[item.start || "start"];
     let ended = false;
@@ -32,7 +35,7 @@
       if (item.speak && voice()) root.Voice.say(text, { speaker: mine ? "You" : speaker, onend: () => { if (then) setTimeout(then, 250); } }); else if (then) then();
     }
     function show(n) {
-      clear(choices);
+      clear(choices); look(n);
       if (n.partner) say(item.partnerName || "Partner", n.partner, n.partnerEn);
       if (!n.end) {
         choices.appendChild(el("p.small.muted", "Elija lo que quiere decir. Dígalo primero en inglés, en voz alta, y luego tóquelo para ver y oír un modelo."));
@@ -42,7 +45,7 @@
       { ended = true; choices.appendChild(el("p.muted", "Fin de la conversación. ", n.note || "")); }
     }
     show(node);
-    const box = el("div.task", header(item), log, choices, button("Empezar de nuevo", () => { clear(log); ended = false; show(item.nodes[item.start || "start"]); }, "small secondary"));
+    const box = el("div.task", header(item), stage, log, choices, button("Empezar de nuevo", () => { clear(log); ended = false; show(item.nodes[item.start || "start"]); }, "small secondary"));
     return { el: box, mode: "self", check() { if (!ended) return { pending: true, msg: "Termine primero la conversación." }; return { correct: true, self: true }; } };
   };
 

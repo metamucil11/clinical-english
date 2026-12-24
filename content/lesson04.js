@@ -3,7 +3,7 @@
    Team: Denise teaches Luis the infusion pump, and they turn a patient together. All sentences were written for this course.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 4, track: "core",
@@ -156,6 +156,18 @@
           odd(["needle", "vein", "tourniquet", "pillow"], 3, "Tres tienen que ver con poner una vía; {pillow} es la almohada."),
           odd(["lie down", "sit up", "roll over", "take off"], 3, "Tres son posiciones; {take off} es quitarse la ropa."),
           team(odd(["screen", "battery", "tube", "blanket"], 3, "Tres son partes de un aparato; {blanket} es la cobija."))
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-situp", mc("¿Qué es esto?", ["{to sit up}", "{to lie down}", "{to stand up}"], 0, "{to sit up}: sentarse, si estaba acostado.")),
+          withPic("w-blanket", mc("¿Qué es esto?", ["{sheet}", "{blanket}", "{curtain}"], 1, "{blanket}: la cobija.")),
+          withPic("w-fist", mc("¿Qué es esto?", ["{Open your mouth.}", "{Make a fist.}", "{Hold your breath.}"], 1, "{Make a fist.}: cierre el puño.")),
+          withPic("w-stitches", mc("¿Qué es esto?", ["{stitches}", "{vein}", "{needle}"], 0, "{stitches}: los puntos.")),
+          withPic("w-xray", mc("¿Qué es esto?", ["{bandage}", "{X-ray}", "{ultrasound}"], 1, "{X-ray}: la radiografía.")),
+          withPic("w-pillow", mc("¿Qué es esto?", ["{sheet}", "{gown}", "{pillow}"], 2, "{pillow}: la almohada.")),
+          vet(withPic("w-cone", mc("¿Qué es esto?", ["{muzzle}", "{leash}", "{cone}"], 2, "{cone}: el cono. {muzzle} es el bozal."))),
+          vet(withPic("w-pet2", mc("¿Qué es esto?", ["{to pet}", "{to bend your knees}", "{sedative}"], 0, "{to pet}: acariciar."))),
+          team(withPic("w-kinked", mc("¿Qué es esto?", ["{battery}", "{screen}", "{kinked}"], 2, "{kinked}: doblado, y por eso no pasa el líquido."))),
+          team(withPic("w-battery", mc("¿Qué es esto?", ["{battery}", "{rate}", "{infusion pump}"], 0, "{battery}: la pila.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. Primero hable, luego compare.", steps: [

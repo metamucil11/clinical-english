@@ -3,7 +3,7 @@
    Team: Denise supports Luis after a loss. All sentences were written for this course.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 8, track: "core",
@@ -117,6 +117,17 @@
         items("La que sobra", "", [
           odd(["I'm so sorry.", "I'll stay with you.", "Tell me about him.", "At least he was old."], 3, "Tres acompañan; {At least…} le quita importancia al dolor."),
           vet(odd(["ashes", "paw print", "cremation", "leash"], 3, "Tres son de la despedida; {leash} es la correa."))
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-tissues", mc("¿Qué es esto?", ["{belongings}", "{tissues}", "{chaplain}"], 1, "{tissues}: los pañuelos de papel.")),
+          withPic("w-chaplain", mc("¿Qué es esto?", ["{chaplain}", "{funeral home}", "{complaint}"], 0, "{chaplain}: el capellán.")),
+          withPic("w-belongings", mc("¿Qué es esto?", ["{tissues}", "{to grieve}", "{belongings}"], 2, "{belongings}: las pertenencias.")),
+          withPic("w-cry", mc("¿Qué es esto?", ["{It's okay to cry.}", "{I made a mistake.}", "{I need to stop you there.}"], 0, "{It's okay to cry.}: está bien llorar.")),
+          withPic("w-stopthere", mc("¿Qué es esto?", ["{I hear you.}", "{I need to stop you there.}", "{Tell me about him.}"], 1, "{I need to stop you there.}: necesito detenerlo ahí.")),
+          vet(withPic("w-pawprint", mc("¿Qué es esto?", ["{ashes}", "{It's time.}", "{paw print}"], 2, "{paw print}: la huella de la pata."))),
+          vet(withPic("w-gooddays", mc("¿Qué es esto?", ["{good days and bad days}", "{cremation}", "{ashes}"], 0, "{good days and bad days}: días buenos y días malos."))),
+          team(withPic("w-getair", mc("¿Qué es esto?", ["{debrief}", "{to get some air}", "{It's not your fault.}"], 1, "{to get some air}: salir a tomar aire."))),
+          team(withPic("w-debrief", mc("¿Qué es esto?", ["{debrief}", "{to get some air}", "{Are you okay?}"], 0, "{debrief}: la reunión para hablar de lo que pasó.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted, despacio y en voz baja.", steps: [

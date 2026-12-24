@@ -3,7 +3,7 @@
    Team: Denise hands three patients over to Luis. All sentences were written for this course; instructions are examples for language practice only.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 6, track: "core",
@@ -122,6 +122,18 @@
         items("La que sobra", "", [
           odd(["fever", "pus", "smells bad", "pharmacy"], 3, "Tres son señales de alerta; {pharmacy} es la farmacia."),
           odd(["Keep it dry.", "Don't lift heavy things.", "Walk a little.", "Get some sleep!"], 3, "Tres son instrucciones de alta; {Get some sleep!} es una despedida entre compañeros.")
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-change", mc("¿Qué es esto?", ["{to soak}", "{to change the bandage}", "{to rest}"], 1, "{to change the bandage}: cambiar la venda.")),
+          withPic("w-heavy", mc("¿Qué es esto?", ["{to lift heavy things}", "{to walk a little every day}", "{to go back to work}"], 0, "{to lift heavy things}: levantar cosas pesadas.")),
+          withPic("w-pharmacy", mc("¿Qué es esto?", ["{refill}", "{fasting}", "{pharmacy}"], 2, "{pharmacy}: la farmacia.")),
+          withPic("w-lightfood", mc("¿Qué es esto?", ["{plenty of water}", "{light food}", "{to finish all the pills}"], 1, "{light food}: la comida ligera.")),
+          withPic("w-redwarm", mc("¿Qué es esto?", ["{red and warm}", "{to open up}", "{pus}"], 0, "{red and warm}: roja y caliente.")),
+          withPic("w-noalcohol", mc("¿Qué es esto?", ["{Don't wait.}", "{Don't drink alcohol with this.}", "{It can make you sleepy.}"], 1, "{Don't drink alcohol with this.}: no tome alcohol con esto.")),
+          vet(withPic("w-waterbowl", mc("¿Qué es esto?", ["{to lick}", "{to carry him}", "{water bowl}"], 2, "{water bowl}: el plato del agua."))),
+          vet(withPic("w-carry", mc("¿Qué es esto?", ["{to carry him}", "{to lick}", "{checkup}"], 0, "{to carry him}: cargarlo."))),
+          team(withPic("w-confused", mc("¿Qué es esto?", ["{stable}", "{due}", "{confused}"], 2, "{confused}: confundido."))),
+          team(withPic("w-bedalarm", mc("¿Qué es esto?", ["{bed alarm}", "{catheter}", "{shift report / handoff}"], 0, "{bed alarm}: la alarma de la cama.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. Primero hable, luego compare.", steps: [
@@ -485,7 +497,7 @@
             human(sp("Mr. Turner", "Do I have to finish all these pills?", "¿Me tengo que terminar todas estas pastillas?", "Yes, finish all of them, even if you feel better.", "Sí, termínelas todas, aunque se sienta mejor.")),
             vet(sp("Mr. Hayes", "He's crying. Can I take the cone off for a while?", "Está llorando. ¿Le puedo quitar el cono un rato?", "Please don't. If he licks the stitches, they can open up.", "Por favor, no. Si se lame los puntos, se pueden abrir.")),
             vet(sp("Ms. Green", "She won't take the pill. What do I do?", "No quiere tomarse la pastilla. ¿Qué hago?", "Try hiding it in some soft food. If that doesn't work, call us.", "Pruebe a esconderla en un poco de comida blanda. Si no funciona, llámenos.")),
-            sp("Susan", "Which pharmacy did you send it to?", "¿A qué farmacia la mandaron?", "I'll check. Which pharmacy do you usually use?", "Déjeme ver. ¿Qué farmacia usa normalmente?"),
+            withPic("w-pharmacy", sp("Susan", "Which pharmacy did you send it to?", "¿A qué farmacia la mandaron?", "I'll check. Which pharmacy do you usually use?", "Déjeme ver. ¿Qué farmacia usa normalmente?")),
             sp("Denise", "Did he get his antibiotic?", "¿Le dieron el antibiótico?", "Yes, at eight. The next one is due at two.", "Sí, a las ocho. El próximo le toca a las dos.")
           ])
         ] },

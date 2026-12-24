@@ -13,6 +13,7 @@
      aloud  - speak first, then see a model               frame  - the learner's own sentences, with help
      write  - a short written note                        task   - a role-play (js/exercises.js)
      interview, interpret - conversation practice         note, cando, list
+     overview - the grammar of the conversations in short (content/overviews.js)
    Scoring: 1 point on the first try, half after a hint, 0 when the answer was shown. What was missed
    comes back at the end of the part. */
 (function (root) {
@@ -67,6 +68,11 @@
   function quiet() { watching.forEach(f => f()); watching = []; root.Voice.stop(); cleanups.forEach(f => f()); cleanups = []; }
   let cleanups = [];
 
+  const stage = id => id ? el("div.scene-stage", root.Scenes.get(id)) : null; // a picture from the folder pictures
+  // A small face: beside a name, or beside what somebody says.
+  const face = id => id && root.Scenes && root.Scenes.has(id) ? el("span.face", { "aria-hidden": "true" }, root.Scenes.get(id)) : null;
+  const faceOf = name => root.Panels ? face(root.Panels.faces[name]) : null;
+
   // ---------- One question: choose or type ----------
   // done(points) with points 1, 0.5 or 0.
   function question(item, done) {
@@ -89,7 +95,7 @@
       append(p, bits[0]); if (bits.length > 1) { blank = el("span.gapbox", " ? "); append(p, blank, bits[1]); }
       lineBox.appendChild(p);
     }
-    append(box, el("p.prompt", mark(item.q)), item.needsReview ? root.UI.reviewMark(item) : null, lineBox);
+    append(box, stage(item.pic), el("p.prompt", mark(item.q)), item.needsReview ? root.UI.reviewMark(item) : null, lineBox);
     function finish(points, head) {
       over = true; clear(msg); if (item.reveal) item.reveal();
       if (blank) { blank.textContent = item.type === "type" ? item.answer : unb(item.options[item.answer]); blank.classList.add(points ? "right" : "shown"); }
@@ -241,14 +247,15 @@
   };
 
   K.scene = (c, step, ctx) => {
-    const ep = ctx.L.sections.story.episode, pic = el("div.scene-stage", { hidden: !Object.keys(step.pics || {}).length }), talk = el("div.bubbles"), ctl = el("div.task-actions"); let i = step.from - 1, shown = null, running = false, paused = false, asked = false;
-    append(c, el("p.muted", step.before), el("p.prompt", el("b", "Busque esto: "), step.ask), el("div.task.scene", pic, talk, ctl), el("p.small.muted", (Object.keys(ep.glossary || {}).length ? "Toque una palabra para ver qué significa. " : "") + "Toque «Español» debajo de una línea solo si lo necesita."));
-    const setPic = n => { let id = null; Object.keys(step.pics).forEach(k => { if (Number(k) <= n) id = step.pics[k]; }); if (id && id !== shown) { shown = id; clear(pic); const s = root.Scenes.get(id); pic.appendChild(s); } };
+    const ep = ctx.L.sections.story.episode, pic = el("div.scene-stage"), talk = el("div.bubbles"), ctl = el("div.task-actions"); let i = step.from - 1, shown = null, running = false, paused = false, asked = false;
+    append(c, el("p.muted", step.before), el("p.prompt", el("b", "Busque esto: "), step.ask), el("div.task.scene", pic, talk, ctl), el("p.small.muted", (Object.keys(ep.glossary || {}).length ? "Toque una palabra para ver qué significa. " : "") + "Toque «Español» debajo de una línea solo si lo necesita. Toque una línea anterior para volver a ver su dibujo."));
+    const setPic = n => { const id = (step.pics || {})[n]; if (id && id !== shown) { shown = id; clear(pic); pic.appendChild(root.Scenes.get(id)); } }; // one picture for every line
     setPic(step.from);
     const add = () => {
       i++; setPic(i); const l = ep.lines[i]; const en = el("div.en-line", { hidden: true }, l.en);
-      const line = el("div.bubble" + (l.speaker ? ((ep.left || []).includes(l.speaker) ? ".left" : ".right") : ".narr"), l.speaker ? el("div.who", l.speaker) : null, el("div.am", { lang: "en" }, ctx.wordSpans(l.am)), en,
+      const line = el("div.bubble" + (l.speaker ? ((ep.left || []).includes(l.speaker) ? ".left" : ".right") : ".narr"), l.speaker ? el("div.who", face((step.faces || {})[i]), l.speaker) : null, el("div.am", { lang: "en" }, ctx.wordSpans(l.am)), en,
         el("div.mini", soundButtons(l.am, { speaker: l.speaker, slow: false, label: "▶" }), button("Español", e => { en.hidden = !en.hidden; e.currentTarget.setAttribute("aria-pressed", String(!en.hidden)); }, "small secondary")));
+      const n = i; line.addEventListener("click", () => setPic(n)); // an earlier line shows its picture again
       talk.appendChild(line); talk.scrollTop = talk.scrollHeight; return line;
     };
     const atEnd = () => i >= step.to;
@@ -314,8 +321,8 @@
       const look = button("Ya lo dije. Mostrar", () => { ans.hidden = false; look.remove(); if (root.Voice.ready()) root.Voice.say(it.model, {}); ans.querySelector(".go").focus(); }, "primary");
       const rate = ok => { ctx.score({ id: step.id + "-" + i, self: true }, ok ? 1 : 0); i++; show(); };
       append(ans, el("p.am.big", { lang: "en" }, it.model), el("div.en-line", it.modelEn), el("div.task-actions", button("Lo dije bien", () => rate(true), "primary go"), button("Todavía no", () => rate(false), "secondary")));
-      append(hold, el("div.task", el("div.small.muted", (i + 1) + " de " + step.items.length), it.pic ? el("div.scene-stage", root.Scenes.get(it.pic)) : null, it.q ? el("p.prompt", mark(it.q)) : null,
-        it.am ? el("div", it.who ? el("div.who", it.who) : null, el("p.am.big", { lang: "en" }, it.am), el("div.en-line", it.en), el("div.task-actions", soundButtons(it.am, { slow: false, speaker: it.who }))) : null, look, ans));
+      append(hold, el("div.task", el("div.small.muted", (i + 1) + " de " + step.items.length), stage(it.pic), it.q ? el("p.prompt", mark(it.q)) : null,
+        it.am ? el("div", it.who ? el("div.who", faceOf(it.who), it.who) : null, el("p.am.big", { lang: "en" }, it.am), el("div.en-line", it.en), el("div.task-actions", soundButtons(it.am, { slow: false, speaker: it.who }))) : null, look, ans));
       if (voice && it.am) root.Voice.say(it.am, { speaker: it.who }); look.focus({ preventScroll: true });
     })();
   };
@@ -365,11 +372,11 @@
   }
   function checkItem(c, item, ctx, then) { const box = el("div"); c.appendChild(box); box.appendChild(question(item, pts => { ctx.score(item, pts); root.Voice.stop(); then(); })); }
 
-  K.deck = (c, step, ctx) => root.Flashcards.run(c, step.words.map(t => wordOf(ctx.L, t)).filter(Boolean), { onDone: ctx.done });
+  K.deck = (c, step, ctx) => root.Flashcards.run(c, step.words.map(t => wordOf(ctx.L, t)).filter(Boolean), { onDone: ctx.done, tag: v => wordTag(ctx.L, v.am) });
 
   K.intro = (c, step, ctx) => {
     append(c, step.setting ? el("div.setting", mark(step.setting)) : null, el("p.big", mark(step.line)),
-      el("div.task", el("h3", "Quiénes hablan"), el("ul.cast", step.cast.map(x => el("li", el("b", x[0]), " ", mark(x[1]))))), step.tip ? el("p.muted", mark(step.tip)) : null);
+      el("div.task", el("h3", "Quiénes hablan"), el("ul.cast", step.cast.map((x, n) => el("li", ((step.faces || [])[n] || []).map(face), el("b", x[0]), " ", mark(x[1]))))), step.tip ? el("p.muted", mark(step.tip)) : null);
     ctx.next("Empezar ▶");
   };
 
@@ -423,11 +430,42 @@
     append(c, r.el, el("div.task-actions", go, msg));
   };
 
+  // ---------- New or review ----------
+  // A word is new in the first lesson that teaches it. After that it is review.
+  const metIn = (L, text) => { const k = AM.normalizeAm(text), x = (root.LESSONS || []).filter(y => y.number < L.number).sort((p, q) => p.number - q.number).find(y => y.vocab.some(v => AM.normalizeAm(v.am) === k)); return x ? x.number : null; };
+  const NEW = () => el("span.tag.new.nosay", "Nuevo"), REVIEW = () => el("span.tag.nosay", "Repaso");
+  const wordTag = (L, text) => { const n = metIn(L, text); return n ? el("span.tag.nosay", "Repaso" + " · " + "Lección " + n) : NEW(); };
+
+  // ---------- Grammar in short (content/overviews.js) ----------
+  const ruleOf = (ch, id) => (ch.ruleOf ? ch.ruleOf(id) : null);
+  const example = x => el("div.expr" + (x.who ? ".talkline" : ""), el("div", x.who ? el("b.speaker", x.who + ": ") : null, el("span.am", { lang: "en" }, x.am)), el("div.en-line", x.en));
+  const toLesson = r => el("a", { href: "#/chapter/" + r.lessonId + "/overview" }, "Lección " + r.lesson);
+  // Leave out an example that would give away an answer on this screen.
+  const bare = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\([^)]*\)/g, " ").replace(/_{3,}/g, "___").replace(/[^a-z0-9_']+/g, " ").trim();
+  const givesAway = (step, am) => { const x = " " + bare(am) + " "; let hit = false;
+    (function walk(o, key) { if (hit || !o) return;
+      if (typeof o === "string") { const q = bare(o); if (q.includes("___") ? q.replace(/[_ ]/g, "").length > 3 && new RegExp(" " + q.split("___").map(z => z.trim()).join(" ?[a-z']+ ?").trim() + " ").test(x) : /answer|model|options|accept|pairs|say|text/i.test(key) && q.includes(" ") && (x.includes(" " + q + " ") || (" " + q + " ").includes(x))) hit = true; }
+      else if (typeof o === "object") Object.keys(o).forEach(k => walk(o[k], isNaN(k) ? key + "." + k : key)); })(step, "");
+    return hit; };
+  const tells = (step, h) => (h.match(/\{[^}]*\}/g) || []).some(b => !b.includes("…") && b.split(" ").length > 3 && givesAway(step, b));
+  const ruleBody = (r, step) => el("div", el("p.nosay", el("b", "Cuándo: "), mark(r.when)), el("ul.how.nosay", r.how.filter(h => !step || !tells(step, h)).map(h => el("li", mark(h)))), r.ex.filter(x => !step || !givesAway(step, x.am)).map(example), r.watch ? el("div.watch.nosay", el("b", "¡Ojo! "), mark(r.watch)) : null);
+  // The points this one is built on: from earlier lessons, or from this one.
+  const buildsOn = (ch, r) => { const list = r.builds.map(id => ruleOf(ch, id)).filter(Boolean); return list.length ? el("p.small.nosay", REVIEW(), " Se apoya en ", list.map((b, i) => [i ? " y en " : "", el("b", mark(b.title)), " (", b.lesson === r.lesson ? "Gramática " + b.n : toLesson(b), ")"]), ".") : null; };
+  const ruleHead = r => [el("h3.nosay", NEW(), " " + "Gramática " + r.n + ": ", mark(r.title)), el("p.nosay", mark(r.short))];
+  const ruleCard = (ch, r, more) => el("div.task.rule", ruleHead(r), ruleBody(r), buildsOn(ch, r), more || null);
+  const reviewCard = (ch, list) => list.length ? el("div.task.known", el("h3.nosay", REVIEW(), " Esto ya lo conoce"), list.map(x => { const r = ruleOf(ch, x.id); return el("div.known-row", el("p.nosay", el("b", mark(r.title)), el("span.small.muted", " · ", toLesson(r)), el("br"), mark(r.short)), (x.ex && x.ex.length ? x.ex : r.ex.slice(0, 1)).map(example)); })) : null;
+  K.overview = (c, step, ctx) => {
+    const absent = ctx.ch.rules.filter(r => !step.uses.some(u => u.id === r.id));
+    append(c, step.uses.map(u => el("div.task.rule", ruleHead(ruleOf(ctx.ch, u.id)), u.ex.map(example))), reviewCard(ctx.ch, step.back),
+      absent.length ? el("p.small.muted.nosay", "También es nuevo en esta lección, pero no sale en estas conversaciones: ", absent.map((r, i) => [i ? "; " : "", mark(r.title)]), ".") : null);
+    ctx.next("Continuar ▶");
+  };
+
   K.cando = (c, step, ctx) => {
     append(c, el("p.muted", "Sea sincero. Esto es solo para usted."), ctx.L.goals.map((g, i) => el("div.task", el("p.big", g.en), am(g.am), root.Exercises.selfRate(ctx.L.id + "-goal-" + i)))); ctx.next("Continuar ▶");
   };
   K.list = (c, step, ctx) => {
-    decksOf(ctx.ch).forEach(u => append(c, el("h3", u.title), el("div.wordrows", u.steps[0].words.map(t => { const v = wordOf(ctx.L, t); return el("div.wordrow", el("span", am(v.am), root.UI.said(v)), el("span", v.en)); })))); ctx.next("Terminar ▶");
+    decksOf(ctx.ch).forEach(u => append(c, el("h3", u.title), el("div.wordrows", u.steps[0].words.map(t => { const v = wordOf(ctx.L, t); return el("div.wordrow", el("span", am(v.am), root.UI.said(v)), el("span", v.en, " ", wordTag(ctx.L, v.am))); })))); ctx.next("Terminar ▶");
   };
 
   // Two words that sound alike. One of them is played, at random; which one was it?
@@ -467,22 +505,23 @@
   // ---------- Conversation practice ----------
   // A patient or owner to interview: you ask (aloud), they answer (heard), you take notes.
   K.interview = (c, step, ctx) => {
-    const P = step.patient, chart = el("div.chart"), hold = el("div"); let i = 0;
+    const P = step.patient, chart = el("div.chart"), hold = el("div"), pic = el("div.scene-stage.side-pic"); let i = 0;
+    const look = k => { const id = (step.pics || {})[k]; if (id && root.Scenes.has(id)) { clear(pic); pic.appendChild(root.Scenes.get(id)); } }; // "ask": they listen; "2-0": how they give that answer
     const rows = step.goals.map(g => { const v = el("span.chart-v", "…"); chart.appendChild(el("div.chart-row", el("span.chart-k", g.label), v)); return v; });
-    append(c, step.setting ? el("div.setting", mark(step.setting)) : null, step.intro ? el("p", mark(step.intro)) : null, el("div.interview", hold, el("div.task.chartbox", el("h3", step.chartTitle), chart)));
+    append(c, step.setting ? el("div.setting", mark(step.setting)) : null, step.intro ? el("p", mark(step.intro)) : null, el("div.interview", hold, el("div.side", pic, el("div.task.chartbox", el("h3", step.chartTitle), chart))));
     const voice = () => root.Voice.ready() && !root.Voice.failed();
     (function next() {
       root.Voice.stop(); clear(hold);
       if (i >= step.goals.length) { append(hold, el("div.feedback.ok", el("b", "Entrevista terminada. "), "Sus notas están en la ficha.")); ctx.next("Continuar ▶"); return; }
       const g = step.goals[i], k = i, a = g.answers[Math.floor(Math.random() * g.answers.length)];
-      const box = el("div.task"); hold.appendChild(box);
+      const box = el("div.task"); hold.appendChild(box); look("ask");
       const models = el("div.modelbox", { hidden: true }, el("div.small.muted", g.say.length > 1 ? "Puede decir" : "Puede decirlo así"), g.say.map((s, n) => el("p.am" + (n ? "" : ".big"), { lang: "en" }, s)));
       const rate = el("div.task-actions", { hidden: true });
       const show = button("Ya lo dije. Mostrar", () => { show.remove(); models.hidden = false; rate.hidden = false; if (voice()) root.Voice.say(g.say[0], { speaker: "You" }); rate.querySelector(".go").focus(); }, "primary");
       append(rate, el("span.small.muted", "¿Dijo algo parecido? "), button("Sí", () => answer(true), "primary go"), button("No del todo", () => answer(false), "secondary"));
       append(box, el("div.small.muted", "Pregunta " + (k + 1) + " de " + step.goals.length), el("p.prompt", mark("**Pregunte:** " + g.task)), el("p.small.muted", "Dígalo en inglés, en voz alta, y luego toque el botón."), show, models, rate);
       function answer(ok) {
-        ctx.score({ id: step.id + "-say-" + k, self: true }, ok ? 1 : 0); rate.remove();
+        ctx.score({ id: step.id + "-say-" + k, self: true }, ok ? 1 : 0); rate.remove(); look(k + "-" + a.pick);
         const item = { q: "Escuche a " + P + ". ¿Qué anota en «" + g.label + "»?", who: P, listen: a.am, options: g.options, answer: a.pick, fixed: true, en: a.en, why: "**" + P + ":** {" + a.am + "}" + (g.why ? " " + g.why : "") };
         box.appendChild(question(item, pts => { ctx.score({ id: step.id + "-hear-" + k, q: "¿Qué dijo? (" + g.label + ")", listen: a.am, who: P, options: g.options, answer: a.pick, fixed: true, en: a.en, why: item.why }, pts); rows[k].textContent = g.options[a.pick]; rows[k].classList.add("filled"); i++; next(); }));
         const go = box.querySelector(".option"); if (go) go.focus({ preventScroll: true });
@@ -505,7 +544,7 @@
         el("div.task-actions", el("span.small.muted", "¿Transmitió el mensaje? "), button("Sí", () => rate(true), "primary go"), button("Todavía no", () => rate(false), "secondary")));
       const look = button("Ya lo dije. Mostrar", () => { ans.hidden = false; look.remove(); words.hidden = false; if (!heardEn && root.Voice.ready()) root.Voice.say(l.am, { speaker: "You" }); ans.querySelector(".go").focus(); }, "primary");
       const rate = ok => { ctx.score({ id: step.id + "-" + k, self: true }, ok ? 1 : 0); i++; show(); };
-      append(hold, el("div.task", el("div.small.muted", (k + 1) + " de " + step.lines.length), el("p.prompt", el("b", l.who), heardEn ? " habla en inglés. Dígalo en español:" : " habla en español. Dígalo en inglés:"), said, look, ans));
+      append(hold, el("div.task", el("div.small.muted", (k + 1) + " de " + step.lines.length), el("p.prompt.said-by", faceOf(l.who), el("b", l.who), heardEn ? " habla en inglés. Dígalo en español:" : " habla en español. Dígalo en inglés:"), said, look, ans));
       if (heard) { const t = setTimeout(() => root.Voice.say(l.am, { speaker: l.who }), 300); cleanups.push(() => clearTimeout(t)); }
     })();
   };
@@ -524,6 +563,17 @@
   const stepTitle = x => x.title || "Tarjetas";
   // Where the learner is, in words: "Grammar 1: I will · Practice".
   const place = x => x.g.number ? x.s.title + " " + x.g.number + ": " + x.g.title + " · " + x.u.title : x.s.title + " · " + (x.u.steps[0].kind === "deck" ? "Tarjetas: " : "") + x.u.title;
+
+  // What the learner is working on, and what for. It is on every screen, so any screen can be the first one.
+  const usedIn = (ch, s) => { if (s.id !== "story") return ch.rules || []; const st = unitsOf(ch).find(y => y.u.id === "grammar-here"); return st ? st.u.steps[0].uses.map(u => ruleOf(ch, u.id)) : []; };
+  const onOf = (ch, x) => !(ch.rules || []).length ? [] : x.g.number ? ch.rules.filter(r => r.n === x.g.number) : x.s.id === "vocabulary" ? [] : usedIn(ch, x.s);
+  function aimBar(ch, x, step) {
+    const on = onOf(ch, x), goal = step.kind === "deck" ? "Reconocer estas " + step.words.length + " palabras y frases, y luego decirlas." : step.aim || x.u.what; if (!goal) return null;
+    const titles = on.map((r, i) => [i ? " · " : "", mark(r.title)]), work = x.g.number || step.kind === "overview" ? null : x.s.id === "vocabulary" ? "las palabras de esta lección" : x.u.id === "review" ? "toda la lección" : titles;
+    const help = on.length && (x.g.number ? !/-explanation$/.test(x.u.id) : x.s.id === "together" && x.u.id !== "review");
+    return el("div.aim." + x.s.tag, el("p.nosay", el("b", "Meta: "), mark(goal)), work && work.length ? el("p.small.muted.nosay", x.s.id === "story" ? "Gramática nueva en estas conversaciones: " : "Está trabajando en: ", work) : null,
+      help ? el("details.more", el("summary", on.length > 1 ? "Ver las reglas en breve" : "Ver la regla en breve"), on.map(r => el("div.rule-peek", on.length > 1 ? el("h3.nosay", "Gramática " + r.n + ": ", mark(r.title)) : null, ruleBody(r, step)))) : null);
+  }
 
   function run(app, L, ch, x, startAt, helpers) {
     quiet(); clear(app);
@@ -544,13 +594,13 @@
       L, ch, rate, wordSpans: t => helpers.wordSpans(t, L),
       score(item, pts) {
         if (redo) return; st.run.max++; st.run.pts += pts; if (item.word) rate(item.word, pts === 1);
-        if (pts < 1 && !item.self && item.q) { const keep = {}; ["id", "q", "line", "listen", "options", "answer", "tf", "fixed", "why", "en", "type", "tr", "hints", "word", "grid"].forEach(k => { if (item[k] !== undefined) keep[k] = item[k]; }); if (!st.run.missed.some(m => m.id === keep.id)) st.run.missed.push(keep); }
+        if (pts < 1 && !item.self && item.q) { const keep = {}; ["id", "pic", "q", "line", "listen", "options", "answer", "tf", "fixed", "why", "en", "type", "tr", "hints", "word", "grid"].forEach(k => { if (item[k] !== undefined) keep[k] = item[k]; }); if (!st.run.missed.some(m => m.id === keep.id)) st.run.missed.push(keep); }
         Store.save();
       }
     });
     function show() {
       if (st.pos >= N) return close();
-      const step = steps[st.pos], here = st.pos; screen(step.kind === "deck" ? x.u.title : step.title); bar(here);
+      const step = steps[st.pos], here = st.pos; screen(step.kind === "deck" ? x.u.title : step.title); bar(here); append(head, aimBar(ch, x, step));
       const ctx = makeCtx(false); let moved = false;
       ctx.done = () => { if (moved) return; moved = true; st.got[here] = 1; st.pos = here + 1; Store.save(); show(); };
       const main = el("div.foot-main"), side = el("div.foot-side"); append(foot, main, side);
@@ -568,6 +618,7 @@
       if (!st.run.closed) { st.run.closed = true; st.run.score = st.run.max ? Math.round(100 * st.run.pts / st.run.max) : null; if (st.run.score != null) st.best = Math.max(st.best || 0, st.run.score); if (Object.keys(st.got).length) st.done++; Store.save(); }
       append(body, el("div.task", el("h2", (x.g.number ? x.g.title + ": " : "") + x.u.title + ": terminado"), st.run.score != null ? el("p", "Esta vez: ", el("b", st.run.score + "%"), st.done > 1 ? ". Su mejor resultado: " + st.best + "%." : ".") : null,
         st.run.missed.length ? el("div", el("p", "Repase estas:"), el("ul", st.run.missed.slice(0, 6).map(m => el("li", mark(m.why || m.q))))) : st.run.max ? el("p.ok", "Acertó todo al primer intento.") : null));
+      if (x.g.number && onOf(ch, x).length) append(body, el("h3", "En breve"), onOf(ch, x).map(r => ruleCard(ch, r)));
       if (after) append(body, el("p.muted", "Sigue: " + place(after) + (after.u.what ? ". " + after.u.what : "")));
       append(foot, after ? el("a.btn.primary", { href: linkTo(L, after) }, "Seguir ▶") : el("a.btn.primary", { href: base(L) }, "Volver a la lección ▶"), el("a.btn", { href: base(L) + "/" + x.s.id }, "Todo: " + x.s.title), button("Repetir esta parte", () => { st.run = null; st.pos = 0; Store.save(); run(app, L, ch, x, 0, helpers); }, "secondary"));
     }
@@ -588,27 +639,51 @@
   function home(app, L, ch) {
     quiet(); clear(app); const up = nextUp(L, ch), started = !!P(L).last;
     append(app, el("div.chapter", crumbs(L), el("h1", am(L.titleAm), " · " + ch.title), el("p.big", ch.finalGoal),
-      up ? el("div.task-actions", el("a.btn.primary", { href: linkTo(L, up) }, started ? "Continuar ▶" : "Empezar ▶"), el("span.muted", place(up))) : el("p.ok", "Ha terminado todas las partes."),
+      up ? el("div.task-actions", el("a.btn.primary", { href: linkTo(L, up) }, started ? "Continuar ▶" : "Empezar ▶"), el("span.muted", place(up))) : el("p.ok", "Ha terminado todas las partes."), newBox(L, ch),
       ch.sections.map((s, i) => {
         const list = unitsOf(ch).filter(x => x.s === s);
         return el("a.sec-card." + s.tag, { href: base(L) + "/" + s.id }, el("div.sec-num", String(i + 1)), el("div.sec-main", el("div.sec-title", s.title, " ", el("span.am.muted.nosay", s.am)), el("div", s.what), el("div.small.muted", s.contents), root.UI.progressBar(shareDone(L, list), "avance: " + s.title)));
       }),
-      el("p.muted", "La primera vez, siga el orden. Todas las partes están abiertas y puede parar en cualquier pantalla."),
+      el("p.muted", "La primera vez, siga el orden. Todas las partes están abiertas, puede parar en cualquier pantalla y cada una le dice su meta."),
       el("div.menu-links", el("a.btn", { href: base(L) + "/mine" }, "Mis frases y grabaciones"), el("a.btn", { href: "#/lesson/" + L.id + "/test" }, "Prueba de vocabulario"), el("a.btn", { href: "#/manual" }, "Frases y tablas"))));
+  }
+  // New words and points, and what comes back from earlier lessons.
+  const counts = L => { const old = L.vocab.filter(v => metIn(L, v.am)).length; return { fresh: L.vocab.length - old, old }; };
+  const reviewList = (ch, ids) => ids.map(id => ruleOf(ch, id)).filter(Boolean).map((r, i) => [i ? " · " : "", mark(r.title), " (", toLesson(r), ")"]);
+  function newBox(L, ch) {
+    if (!(ch.rules || []).length) return null; const n = counts(L);
+    return el("div.task.newbox.nosay", el("h2", "Lo nuevo de esta lección"), el("p", NEW(), " " + n.fresh + " palabras y frases", n.old ? [" · ", REVIEW(), " " + n.old + " que ya ha visto"] : null),
+      ch.rules.map(r => el("div.new-row", el("p", NEW(), " ", el("a", { href: base(L) + "/grammar/" + r.n + "-explanation" }, el("b", "Gramática " + r.n + ": ", mark(r.title))), el("br"), mark(r.short)))),
+      ch.review.length ? el("div.new-row", el("p", REVIEW(), " " + "Gramática que vuelve: ", reviewList(ch, ch.review), ".")) : null, el("div.task-actions", el("a.btn", { href: base(L) + "/overview" }, "Resumen de gramática")));
+  }
+  function usesBox(L, ch, s) {
+    if (!(ch.rules || []).length) return null; const n = counts(L), names = usedIn(ch, s).map((r, i) => [i ? " · " : "", mark(r.title)]), row = (tag, ...rest) => el("p", tag, " ", rest);
+    if (s.id === "vocabulary") return el("div.task.usesbox.nosay", el("h3", "En esta sección"), row(NEW(), n.fresh + " palabras y frases"), n.old ? row(REVIEW(), n.old + " de lecciones anteriores. Las tarjetas dicen cuáles.") : null, el("p.small.muted", "Aquí se trabajan las palabras. Si una frase tiene gramática que no conoce, siga el significado: la sección 3 la explica."));
+    const back = s.id === "grammar" ? [...new Set(ch.rules.flatMap(r => r.builds))].filter(id => ruleOf(ch, id) && ruleOf(ch, id).lesson !== L.number) : ch.review;
+    return el("div.task.usesbox.nosay", el("h3", s.id === "grammar" ? "En esta sección" : "La gramática de esta sección"), names.length ? row(s.id === "together" ? el("span.tag.new", "Esta lección") : NEW(), names) : null, back.length ? row(REVIEW(), reviewList(ch, back)) : null,
+      el("p.small.muted", s.id === "story" ? "Todavía no necesita saber la gramática nueva. Primero siga las conversaciones; la última parte le enseña dónde estaba." : s.id === "grammar" ? "Cada punto va de verlo, a practicarlo, a usarlo." : "Aquí usa toda la lección. Las reglas están a un toque en cada pantalla."), el("p.small", el("a", { href: base(L) + "/overview" }, "Resumen de gramática")));
+  }
+  // All the grammar of the lesson on one page, to read again later or to print.
+  function overview(app, L, ch) {
+    quiet(); clear(app); const all = unitsOf(ch), where = r => el("p.small", el("b", "Para practicar: "), all.filter(x => x.g.number === r.n).map((x, i) => [i ? " · " : "", el("a", { href: linkTo(L, x) }, x.u.title)]));
+    append(app, el("div.chapter", el("p.small.crumbs", el("a", { href: "#/" }, "Todas las lecciones"), " › ", el("a", { href: base(L) }, "Lección " + L.number), " › " + "Resumen de gramática"), el("h1", "Resumen de gramática: Lección " + L.number),
+      el("p.big", "Toda la gramática de esta lección en una página. Vuelva a ella cuando la necesite."), ch.rules.map(r => ruleCard(ch, r, where(r))), ch.review.length ? el("h2", "Vuelve a salir en esta lección") : null, reviewCard(ch, ch.review.map(id => ({ id }))),
+      el("div.task-actions", el("a.btn", { href: base(L) }, "Volver a la lección"), button("Imprimir esta página", () => root.print(), "secondary"), el("a.btn", { href: "#/manual" }, "Frases y tablas"))));
   }
   function sectionPage(app, L, ch, s) {
     quiet(); clear(app); const all = unitsOf(ch).filter(x => x.s === s), i = ch.sections.indexOf(s), nextS = ch.sections[i + 1], early = earlier(L);
+    const rule = g => { const r = g.number && (ch.rules || []).find(y => y.n === g.number); return r ? [buildsOn(ch, r), el("details.more", el("summary", "La regla en breve"), ruleBody(r))] : null; };
     const row = x => {
       const st = state(L.id, x.key), n = x.u.steps.length;
       return el("div.unit", el("div.unit-top", el("a.btn" + (fraction(L, x) === 0 ? "" : ".secondary"), { href: linkTo(L, x) }, x.u.title), el("span.small.muted", inside(L, x) ? "se quedó en " + (st.pos + 1) + " de " + n : st.done ? "hecho ✓" + (st.best != null ? " mejor: " + st.best + "%" : "") : "unos " + minutes(x.u) + " min")),
         x.u.what ? el("div", x.u.what) : null,
-        el("ol.acts", x.u.steps.map((y, k) => el("li" + (st.got[k] ? ".got" : ""), el("a", { href: linkTo(L, x, k + 1) }, stepTitle(y))))));
+        el("ol.acts", x.u.steps.map((y, k) => el("li" + (st.got[k] ? ".got" : ""), el("a", { href: linkTo(L, x, k + 1) }, stepTitle(y)), y.aim ? el("span.why.nosay", mark(y.aim)) : null)))); // the goal of each step
     };
-    const card = x => { const w = x.u.steps[0].words, fresh = w.filter(t => !early.has(AM.normalizeAm(t))).length, box = w.filter(t => { const v = wordOf(L, t); return v && Store.leitner(v.id).box > 1; }).length; return el("a.deck-card", { href: linkTo(L, x) }, el("b", x.u.title), el("span.small.muted", w.length + " palabras" + (fresh < w.length ? ", " + fresh + " nuevas" : "")), root.UI.progressBar(box / w.length, "palabras que ya sabe")); };
-    append(app, el("div.chapter", crumbs(L, s), tabs(L, ch, s), el("h1", (i + 1) + ". " + s.title + " ", el("span.am.muted", s.am)), el("p.big", s.what),
+    const card = x => { const w = x.u.steps[0].words, fresh = w.filter(t => !early.has(AM.normalizeAm(t))).length, box = w.filter(t => { const v = wordOf(L, t); return v && Store.leitner(v.id).box > 1; }).length; return el("a.deck-card", { href: linkTo(L, x) }, el("b", x.u.title), el("span.small.muted", fresh ? [NEW(), " " + fresh, " "] : null, fresh < w.length ? [REVIEW(), " " + (w.length - fresh), " "] : null, "· " + w.length + " palabras"), root.UI.progressBar(box / w.length, "palabras que ya sabe")); };
+    append(app, el("div.chapter", crumbs(L, s), tabs(L, ch, s), el("h1", (i + 1) + ". " + s.title + " ", el("span.am.muted", s.am)), el("p.big", s.what), usesBox(L, ch, s),
       s.groups.map(g => {
         const mine = all.filter(x => x.g === g), cards = g.units[0].steps[0].kind === "deck";
-        return el("section.group." + s.tag, g.title ? el("h2", el("span", g.number ? g.number + ". " + g.title : g.title), g.am ? el("span.am.muted", " " + g.am) : null) : null, g.what ? el("p", mark(g.what)) : null, cards ? el("div.deck-grid", mine.map(card)) : mine.map(row));
+        return el("section.group." + s.tag, g.title ? el("h2", el("span", g.number ? g.number + ". " + g.title : g.title), g.am ? el("span.am.muted", " " + g.am) : null) : null, g.what ? el("p", mark(g.what)) : null, rule(g), cards ? el("div.deck-grid", mine.map(card)) : mine.map(row));
       }),
       el("div.task-actions", nextS ? el("a.btn", { href: base(L) + "/" + nextS.id }, "Siguiente sección: " + nextS.title + " ▶") : null, el("a.btn.secondary", { href: base(L) }, "Volver a la lección"))));
   }
@@ -628,6 +703,7 @@
   function open(app, L, parts, helpers) {
     const ch = chapterFor(L.id); if (!ch) return false;
     if (!parts[0]) { home(app, L, ch); return true; }
+    if (parts[0] === "overview" && (ch.rules || []).length) { overview(app, L, ch); return true; }
     if (parts[0] === "mine") { mine(app, L); return true; }
     const s = ch.sections.find(y => y.id === parts[0]); if (!s) { home(app, L, ch); return true; }
     const x = parts[1] && unitsOf(ch).find(y => y.key === s.id + "/" + parts[1]); if (!x) { sectionPage(app, L, ch, s); return true; }

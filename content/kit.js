@@ -65,6 +65,9 @@ window.Kit = (function () {
   const interpret = (title, prompt, lines) => ({ kind: "interpret", title, prompt, lines: lines.map(l => ({ who: l[0], am: l[1], en: l[2], to: l[3] })) });
 
   // ---------- The lesson ----------
+  // A question about a picture (pictures/cards.js, people-cards.js): withPic("w-band", mc("¿Qué es esto?", ...)). The pictures of the conversations are in pictures/stories.js and talks.js.
+  const withPic = (p, x) => { x.pic = p; return x; };
+
   const MIN = { items: x => x.items.length * 0.4, note: x => 0.6 + x.items.length * 0.35, order: () => 0.7, match: x => x.pairs.length * 0.25, gap: x => 0.5 + x.answer.length * 0.25, tap: x => x.asks.length * 0.4, still: () => 0.7, table: () => 1, intro: () => 0.5, scene: x => 0.7 + (x.to - x.from + 1) * 0.2, expr: () => 1, build: x => x.asks.length * 0.45, aloud: x => x.items.length * 0.6, frame: x => 0.8 + x.lines.length * 0.4, write: () => 3, task: () => 3, recall: () => 3, cando: () => 1.5, list: () => 1.5, pairs: x => x.pairs.length * 0.3, echo: x => x.items.length * 0.7, interview: x => 1 + x.goals.length * 1.1, interpret: x => x.lines.length * 0.6 };
   const round = n => Math.max(0.5, Math.round(n * 10) / 10);
 
@@ -104,6 +107,7 @@ window.Kit = (function () {
     ];
     // ids first, on everything, so progress stays put when the side changes
     sections.forEach(s => s.groups.forEach(g => g.units.forEach(u => u.steps.forEach((x, i) => {
+      x.nth = i + 1; u.of = u.steps.length; // the place in the lesson file, for the goals (content/overviews.js)
       if (x.kind === "deck") return; const id = x.id || pre + s.id.slice(0, 2) + "-" + u.id + "-" + (x.key || i + 1);
       if (!["recall", "cando", "list", "intro", "expr", "scene", "still", "table"].includes(x.kind)) x.id = id;
       (x.kind === "items" || x.kind === "note" ? x.items : []).forEach((q, k) => { if (!q.id) q.id = id + "-" + (k + 1); });
@@ -121,6 +125,6 @@ window.Kit = (function () {
   }
   const slug = s => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");  // human(x), vet(x), team(x): mark a step, a question, a deck or a unit for one side
   const human = x => forSide(x, "human"), vet = x => forSide(x, "vet"), team = x => forSide(x, "team");
-  return { SIDE, forSide, human, vet, team, w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, task, role, interview, interpret, lesson,
+  return { SIDE, forSide, withPic, human, vet, team, w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, task, role, interview, interpret, lesson,
     intro: (setting, line, cast, tip) => ({ kind: "intro", title: "Antes de escuchar", setting, line, cast, tip }), expr: () => ({ kind: "expr", title: "Expresiones útiles", intro: "Líneas de las conversaciones que usted puede usar, según para qué sirven." }) };
 })();

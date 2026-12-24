@@ -3,7 +3,7 @@
    Team: a code, with short orders repeated back. All sentences were written for this course; no drug doses are given.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 7, track: "core",
@@ -125,6 +125,18 @@
         items("La que sobra", "", [
           odd(["awake", "unconscious", "pale", "ladder"], 3, "Tres describen a un paciente; {ladder} es una escalera de mano."),
           vet(odd(["grapes", "chocolate", "antifreeze", "leash"], 3, "Tres son venenosos para un perro; {leash} es la correa."))
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-ambulance", mc("¿Qué es esto?", ["{ambulance}", "{stretcher}", "{crash}"], 0, "{ambulance}: la ambulancia.")),
+          withPic("w-felladder", mc("¿Qué es esto?", ["{He cut himself.}", "{He fell off a ladder.}", "{He's choking.}"], 1, "{He fell off a ladder.}: se cayó de una escalera.")),
+          withPic("w-stretcher", mc("¿Qué es esto?", ["{ambulance}", "{wound}", "{stretcher}"], 2, "{stretcher}: la camilla. {ambulance} es el vehículo.")),
+          withPic("w-burned", mc("¿Qué es esto?", ["{She got bitten.}", "{She got burned.}", "{She was hit by a car.}"], 1, "{She got burned.}: se quemó.")),
+          withPic("w-presshere", mc("¿Qué es esto?", ["{Press here, hard.}", "{Step back, please.}", "{Squeeze my hand.}"], 0, "{Press here, hard.}: presione aquí, fuerte.")),
+          withPic("w-unconscious", mc("¿Qué es esto?", ["{awake}", "{in shock}", "{unconscious}"], 2, "{unconscious}: inconsciente.")),
+          vet(withPic("w-grapes", mc("¿Qué es esto?", ["{rat poison}", "{grapes and raisins}", "{antifreeze}"], 1, "{grapes and raisins}: las uvas y las pasas."))),
+          vet(withPic("w-antifreeze", mc("¿Qué es esto?", ["{antifreeze}", "{rat poison}", "{to swallow}"], 0, "{antifreeze}: el anticongelante."))),
+          team(withPic("w-crashcart", mc("¿Qué es esto?", ["{compressions}", "{code blue}", "{crash cart}"], 2, "{crash cart}: el carro de paro."))),
+          team(withPic("w-clear", mc("¿Qué es esto?", ["{Hold compressions.}", "{Clear!}", "{Switch!}"], 1, "{Clear!}: nadie toca al paciente.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. En una emergencia, corto y claro.", steps: [
@@ -473,8 +485,8 @@
             human(sp("Mr. Turner", "Am I dying?", "¿Me estoy muriendo?", "You're badly hurt, but you're awake, and the whole team is here. Stay with me.", "Está muy lastimado, pero está despierto, y aquí está todo el equipo. Quédese conmigo.")),
             vet(sp("Mrs. Walker", "Is it my fault?", "¿Es mi culpa?", "No. Accidents happen. You brought her in fast, and you brought the box.", "No. Los accidentes pasan. La trajo rápido, y trajo la caja.")),
             vet(sp("Tyler", "She looks fine. Do I really have to come in?", "Se ve bien. ¿De veras tengo que ir?", "Yes, please. She can get very sick later. Bring the package with you.", "Sí, por favor. Puede ponerse muy mal más tarde. Traiga el paquete.")),
-            sp("Susan", "Somebody passed out in the parking lot!", "¡Alguien se desmayó en el estacionamiento!", "I'm coming. Show me where. Is he breathing?", "Voy. Enséñeme dónde. ¿Respira?"),
-            sp("Denise", "Who's got the cart?", "¿Quién trae el carro?", "I've got it. It's on its way.", "Yo lo traigo. Viene en camino.")
+            withPic("w-needhelp", sp("Susan", "Somebody passed out in the parking lot!", "¡Alguien se desmayó en el estacionamiento!", "I'm coming. Show me where. Is he breathing?", "Voy. Enséñeme dónde. ¿Respira?")),
+            withPic("w-crashcart", sp("Denise", "Who's got the cart?", "¿Quién trae el carro?", "I've got it. It's on its way.", "Yo lo traigo. Viene en camino."))
           ])
         ] },
         { id: "interpret", title: "De un idioma al otro", what: "Una persona habla inglés y la otra español. Usted pasa cada línea al otro idioma, rápido.", steps: [

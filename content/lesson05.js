@@ -3,7 +3,7 @@
    Team: the lab calls with a critical value. All sentences were written for this course; values are examples for language practice only.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 5, track: "core",
@@ -131,6 +131,18 @@
         items("La que sobra", "", [
           odd(["cut", "surgeon", "anesthesia", "bill"], 3, "Tres son de la operación; {bill} es la cuenta."),
           odd(["estimate", "payment plan", "insurance", "clot"], 3, "Tres tienen que ver con el dinero; {clot} es un coágulo.")
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-broken", mc("¿Qué es esto?", ["{broken bone}", "{torn ligament}", "{lump}"], 0, "{broken bone}: el hueso roto.")),
+          withPic("w-urine", mc("¿Qué es esto?", ["{blood test}", "{urine sample}", "{consent form}"], 1, "{urine sample}: la muestra de orina.")),
+          withPic("w-lump", mc("¿Qué es esto?", ["{clot}", "{cut}", "{lump}"], 2, "{lump}: el bulto.")),
+          withPic("w-clot", mc("¿Qué es esto?", ["{clot}", "{infection}", "{cut}"], 0, "{clot}: el coágulo.")),
+          withPic("w-risk", mc("¿Qué es esto?", ["{option}", "{risk}", "{estimate}"], 1, "{risk}: el riesgo.")),
+          withPic("w-consent", mc("¿Qué es esto?", ["{surgeon}", "{treatment}", "{consent form}"], 2, "{consent form}: el formulario de consentimiento.")),
+          withPic("w-bill", mc("¿Qué es esto?", ["{bill}", "{option}", "{recovery}"], 0, "{bill}: la cuenta.")),
+          vet(withPic("w-crate", mc("¿Qué es esto?", ["{on a leash}", "{crate}", "{arthritis}"], 1, "{crate}: la jaula de descanso."))),
+          team(withPic("w-lab", mc("¿Qué es esto?", ["{lab}", "{point}", "{potassium}"], 0, "{lab}: el laboratorio."))),
+          team(withPic("w-mixed", mc("¿Qué es esto?", ["{tube}", "{The sample got mixed up.}", "{critical result}"], 1, "{The sample got mixed up.}: las etiquetas están cambiadas.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. Primero hable, luego compare.", steps: [

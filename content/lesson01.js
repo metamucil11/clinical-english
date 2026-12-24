@@ -3,7 +3,7 @@
    Team: Luis, whose first language is Spanish, starts a new job. All sentences were written for this course.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 1, track: "core",
@@ -223,6 +223,17 @@
           vet(odd(["muzzle", "leash", "carrier", "bed"], 3, "Tres son cosas para traer a un animal; {bed} es la cama.")),
           odd(["What's your name?", "What's your date of birth?", "How old are you?", "Please have a seat."], 3, "Tres son preguntas; {Please have a seat} es una invitación."),
           team(odd(["gloves", "gauze", "syringe", "break"], 3, "Tres son materiales; {break} es el descanso."))
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-wheelchair", mc("¿Qué es esto?", ["{wheelchair}", "{bed}", "{elevator}"], 0, "{wheelchair}: la silla de ruedas.")),
+          human(withPic("w-band", mc("¿Qué es esto?", ["{form}", "{ID band}", "{appointment}"], 1, "{ID band}: la pulsera de identificación."))),
+          withPic("w-waiting", mc("¿Qué es esto?", ["{exam room}", "{hallway}", "{waiting room}"], 2, "{waiting room}: la sala de espera. En {exam room} se examina al paciente.")),
+          vet(withPic("w-muzzle", mc("¿Qué es esto?", ["{leash}", "{muzzle}", "{carrier}"], 1, "{muzzle}: el bozal. {leash} es la correa."))),
+          vet(withPic("w-carrier", mc("¿Qué es esto?", ["{carrier}", "{cabinet}", "{scale}"], 0, "{carrier}: la transportadora."))),
+          withPic("w-elevator", mc("¿Qué es esto?", ["{drawer}", "{elevator}", "{hallway}"], 1, "{elevator}: el ascensor.")),
+          team(withPic("w-syringe", mc("¿Qué es esto?", ["{thermometer}", "{gauze}", "{syringe}"], 2, "{syringe}: la jeringa."))),
+          team(withPic("w-cuff", mc("¿Qué es esto?", ["{cuff}", "{gauze}", "{drawer}"], 0, "{cuff}: el manguito, la parte que aprieta el brazo."))),
+          team(withPic("w-drawer", mc("¿Qué es esto?", ["{cabinet}", "{drawer}", "{bed}"], 1, "{drawer}: el cajón. {cabinet} es el armario.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. Primero hable, luego compare.", steps: [
@@ -624,7 +635,7 @@
             human(sp("Katie", "Is the doctor going to take long?", "¿Va a tardar mucho el doctor?", "He'll be here in a few minutes.", "Viene en unos minutos.")),
             human(sp("Mr. Miller", "Excuse me, are you the doctor?", "Disculpe, ¿usted es el doctor?", "No, I'm the nurse. The doctor will be right with you.", "No, soy enfermero. El doctor viene enseguida.")),
             human(sp("Ms. Adams", "Can my son come in with me?", "¿Puede pasar mi hijo conmigo?", "Yes, of course. He can come in.", "Sí, claro. Puede pasar.")),
-            sp("Mrs. Walker", "Where's the restroom?", "¿Dónde está el baño?", "It's down the hall, on the right.", "Al fondo del pasillo, a la derecha."),
+            withPic("w-restroom", sp("Mrs. Walker", "Where's the restroom?", "¿Dónde está el baño?", "It's down the hall, on the right.", "Al fondo del pasillo, a la derecha.")),
             vet(sp("Mr. Hayes", "Can I bring my dog in?", "¿Puedo pasar con mi perro?", "Yes, of course. Come this way.", "Sí, claro. Pase por aquí.")),
             vet(sp("Mrs. Walker", "Is Daisy going to be okay?", "¿Daisy se va a poner bien?", "The vet will see her right away. She's in good hands.", "La veterinaria la va a ver enseguida. Está en buenas manos.")),
             sp("Mr. Cooper", "Sorry, what did you say your name was?", "Perdón, ¿cómo dijo que se llama?", "My name is Ana. I'll write it on the board for you.", "Me llamo Ana. Se lo escribo en el pizarrón."),
@@ -655,7 +666,7 @@
           ]))
         ] },
         { id: "roleplay", title: "Dirija la conversación", what: "Usted lleva una llegada completa. Elija lo que quiere decir, dígalo en inglés y luego oiga un modelo.", steps: [
-          human(role("Triaje de noche", "Usted está en el triaje. Un hombre mayor se acerca. Al presentarse, use su propio nombre.", "Mr. Johnson", {
+          human(role("Triaje de noche", "Usted está en el triaje. Un hombre mayor se sienta frente a usted. Al presentarse, use su propio nombre.", "Mr. Johnson", {
             start: ["Good evening.", "Buenas noches.", ["Salúdelo y diga su nombre y su trabajo.", "Good evening. My name is Ana, and I'm a nurse.", "name"]],
             name: ["Nice to meet you. I'm Walter Johnson.", "Mucho gusto. Soy Walter Johnson.", ["Pida que deletree el apellido.", "Nice to meet you, Mr. Johnson. Could you spell your last name for me?", "spell"], ["Pregunte la fecha de nacimiento.", "Nice to meet you, Mr. Johnson. What's your date of birth?", "dob"]],
             spell: ["Sure. J, O, H, N, S, O, N.", "Claro. J, O, H, N, S, O, N.", ["Dé las gracias y pregunte la fecha de nacimiento.", "Thank you. And what's your date of birth?", "dob"]],

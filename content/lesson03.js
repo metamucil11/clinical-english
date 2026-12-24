@@ -3,7 +3,7 @@
    Team: two nurses double-check a dose of morphine. All sentences were written for this course; doses are examples for language practice only.
    Format: content/kit.js. human(x) / vet(x) / team(x) mark a part for one side (chosen on the main page). */
 (function (K) {
-  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team } = K;
+  const { w, mc, tf, tfl, ml, ty, odd, sp, ask, items, order, match, gap, tap, still, table, pairs, echo, build, aloud, frame, write, scene, note, role, interview, interpret, human, vet, team, withPic } = K;
 
   K.lesson({
     number: 3, track: "core",
@@ -154,6 +154,17 @@
           vet(ml("She's been spayed.", "¿Qué dice la dueña?", ["Está esterilizada.", "Está vacunada.", "Está embarazada."], 0, "{spayed}: esterilizada.")),
           vet(ml("Are his shots up to date?", "¿Qué preguntan?", ["Si le dieron pastillas", "Si tiene sus vacunas al día", "Si ya tiene cita"], 1, "{up to date}: al día.")),
           team(ml("It's four milligrams per milliliter.", "¿Qué dice la etiqueta?", ["4 mg en cada mililitro", "4 ml en cada miligramo", "40 mg en cada mililitro"], 0, "{per}: por, en cada."))
+        ]),
+        items("¿Qué es esto?", "Mire el dibujo. Diga la palabra en inglés en voz alta y luego elíjala.", [
+          withPic("w-drops", mc("¿Qué es esto?", ["{ointment}", "{drops}", "{bottle}"], 1, "{drops}: las gotas.")),
+          withPic("w-asthma", mc("¿Qué es esto?", ["{asthma}", "{stroke}", "{diabetes}"], 0, "{asthma}: el asma.")),
+          withPic("w-withfood", mc("¿Qué es esto?", ["{with food}", "{at bedtime}", "{on an empty stomach}"], 0, "{with food}: con comida.")),
+          withPic("w-hivesface", mc("¿Qué es esto?", ["{kidney}", "{liver}", "{hives}"], 2, "{hives}: las ronchas.")),
+          withPic("w-half", mc("¿Qué es esto?", ["{every six hours}", "{half a pill}", "{twice a day}"], 1, "{half a pill}: media pastilla.")),
+          withPic("w-peanuts", mc("¿Qué es esto?", ["{peanuts}", "{shellfish}", "{bee sting}"], 0, "{peanuts}: los cacahuates.")),
+          withPic("w-bee", mc("¿Qué es esto?", ["{peanuts}", "{itching}", "{bee sting}"], 2, "{bee sting}: la picadura de abeja.")),
+          vet(withPic("w-fleas", mc("¿Qué es esto?", ["{rabies}", "{fleas and ticks}", "{toxic}"], 1, "{fleas and ticks}: las pulgas y las garrapatas."))),
+          team(withPic("w-vial", mc("¿Qué es esto?", ["{order}", "{to waste}", "{vial}"], 2, "{vial}: el frasquito del que se carga la medicina.")))
         ])
       ] },
       yourturn: { what: "Ahora dígalo usted. Primero hable, luego compare.", steps: [
